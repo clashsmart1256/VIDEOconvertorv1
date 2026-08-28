@@ -19,6 +19,8 @@ help_text = """**v1.4**
 
 •`FAST compress` - Very fast and Efficient compression
 
+•`1:100 / 1:1000 compress` - shrink a video to ~1/100 or ~1/1000 of its size; resolution, framerate and audio are sacrificed to hit the target
+
 •`Convert` - change formats or extract audio of any video
 
 •`Rename` - rename any file, extension not required
