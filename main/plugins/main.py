@@ -20,6 +20,7 @@ from main.plugins.compressor import compress
 from main.plugins.trimmer import trim
 from main.plugins.convertor import mp3, flac, wav, mp4, mkv, webm, file, video
 from main.plugins.encoder import encode
+from main.plugins.ratio import ratio_compress
 from main.plugins.ssgen import screenshot
 
 @Drone.on(events.NewMessage(incoming=True,func=lambda e: e.is_private))
@@ -67,6 +68,8 @@ async def _compress(event):
                     buttons=[
                         [Button.inline("HEVC COMPRESS", data="hcomp"),
                          Button.inline("FAST COMPRESS", data="fcomp")],
+                        [Button.inline("1:100 COMPRESS", data="r100"),
+                         Button.inline("1:1000 COMPRESS", data="r1000")],
                         [Button.inline("BACK", data="back")]])
                                           
 @Drone.on(events.callbackquery.CallbackQuery(data="convert"))
@@ -214,6 +217,30 @@ async def fcomp(event):
     else:
         await event.edit("Another process in progress!")
   
+@Drone.on(events.callbackquery.CallbackQuery(data="r100"))
+async def r100(event):
+    await _ratio(event, 100)
+
+
+@Drone.on(events.callbackquery.CallbackQuery(data="r1000"))
+async def r1000(event):
+    await _ratio(event, 1000)
+
+
+async def _ratio(event, ratio):
+    button = await event.get_message()
+    msg = await button.get_reply_message()
+    if os.path.isdir("encodemedia"):
+        return await event.edit("Another process in progress!")
+    await event.delete()
+    os.mkdir("encodemedia")
+    try:
+        await ratio_compress(event, msg, ratio=ratio)
+    finally:
+        if os.path.isdir("encodemedia"):
+            os.rmdir("encodemedia")
+
+
 @Drone.on(events.callbackquery.CallbackQuery(data="265"))
 async def _265(event):
     button = await event.get_message()
